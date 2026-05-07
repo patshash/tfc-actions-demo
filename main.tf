@@ -119,7 +119,7 @@ action "aws_ec2_stop_instance" "stop_on_tag_change" {
     instance_id = aws_instance.this.id
   }
 
-  lifecycle {
-    trigger = aws_instance.this.tags
+  triggers = {
+    tags = jsonencode(aws_instance.this.tags)
   }
 }
