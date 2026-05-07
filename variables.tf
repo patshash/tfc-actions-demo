@@ -27,5 +27,6 @@ variable "instance_tags" {
   type        = map(string)
   default = {
     Name = "tfc-actions-demo"
+    owner = "patrick"
   }
 }
