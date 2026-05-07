@@ -108,6 +108,10 @@ resource "aws_instance" "this" {
   tags = var.instance_tags
 
   lifecycle {
+    action_trigger {
+      events  = [before_update]
+      actions = [action.aws_ec2_stop_instance.stop_on_tag_change]
+    }
   }
 }
 
@@ -117,9 +121,5 @@ resource "aws_instance" "this" {
 action "aws_ec2_stop_instance" "stop_on_tag_change" {
   config {
     instance_id = aws_instance.this.id
-  }
-
-  triggers = {
-    tags = jsonencode(aws_instance.this.tags)
   }
 }
