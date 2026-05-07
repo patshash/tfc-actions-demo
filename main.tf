@@ -77,28 +77,30 @@ resource "aws_security_group" "instance" {
 }
 
 ###############################################################################
-# Look up the latest Amazon Linux 2023 AMI
+# HashiCorp base Ubuntu 24.04 AMI
 ###############################################################################
-data "aws_ami" "amazon_linux" {
-  most_recent = true
-  owners      = ["amazon"]
+data "aws_ami" "hc-base-ubuntu-2404" {
+  for_each = toset(["amd64", "arm64"])
 
   filter {
     name   = "name"
-    values = ["al2023-ami-*-x86_64"]
+    values = [format("hc-base-ubuntu-2404-%s-*", each.value)]
   }
 
   filter {
-    name   = "virtualization-type"
-    values = ["hvm"]
+    name   = "state"
+    values = ["available"]
   }
+
+  most_recent = true
+  owners      = ["888995627335"] # ami-prod account
 }
 
 ###############################################################################
 # EC2 Instance
 ###############################################################################
 resource "aws_instance" "this" {
-  ami                    = data.aws_ami.amazon_linux.id
+  ami                    = data.aws_ami.hc-base-ubuntu-2404["amd64"].id
   instance_type          = var.instance_type
   subnet_id              = aws_subnet.public.id
   vpc_security_group_ids = [aws_security_group.instance.id]
