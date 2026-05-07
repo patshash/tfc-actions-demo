@@ -106,20 +106,31 @@ resource "aws_instance" "this" {
   vpc_security_group_ids = [aws_security_group.instance.id]
 
   tags = var.instance_tags
+}
+
+###############################################################################
+# Stop the instance whenever its tags change
+#
+# A terraform_data resource tracks the instance ID without creating a cycle.
+# The action_trigger on terraform_data fires after_update (when tags drift
+# causes a plan), invoking the stop action.
+###############################################################################
+resource "terraform_data" "instance_tags" {
+  input = {
+    instance_id = aws_instance.this.id
+    tags        = var.instance_tags
+  }
 
   lifecycle {
     action_trigger {
-      events  = [before_update]
+      events  = [after_update]
       actions = [action.aws_ec2_stop_instance.stop_on_tag_change]
     }
   }
 }
 
-###############################################################################
-# Stop the instance whenever its tags change
-###############################################################################
 action "aws_ec2_stop_instance" "stop_on_tag_change" {
   config {
-    instance_id = aws_instance.this.id
+    instance_id = terraform_data.instance_tags.output.instance_id
   }
 }
