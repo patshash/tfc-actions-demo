@@ -106,23 +106,18 @@ resource "aws_instance" "this" {
   tags = var.instance_tags
 
   lifecycle {
-    ignore_changes = []
   }
 }
 
 ###############################################################################
-# Reboot the instance whenever its tags change
-#
-# terraform_data watches var.instance_tags via triggers_replace.
-# When any tag value changes Terraform replaces this resource, which fires the
-# local-exec provisioner to reboot the EC2 instance via the AWS CLI.
+# Stop the instance whenever its tags change
 ###############################################################################
-resource "terraform_data" "reboot_on_tag_change" {
-  triggers_replace = var.instance_tags
-
-  provisioner "local-exec" {
-    command = "aws ec2 reboot-instances --instance-ids ${aws_instance.this.id} --region ${var.aws_region}"
+action "aws_ec2_stop_instance" "stop_on_tag_change" {
+  config {
+    instance_id = aws_instance.this.id
   }
 
-  depends_on = [aws_instance.this]
+  lifecycle {
+    trigger = aws_instance.this.tags
+  }
 }

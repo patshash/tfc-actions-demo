@@ -6,7 +6,7 @@ Terraform configuration that deploys a single Linux EC2 instance into a new VPC 
 
 - Creates a VPC with a public subnet, internet gateway, and route table.
 - Launches an Amazon Linux 2023 EC2 instance.
-- **Automatically reboots the instance** whenever `instance_tags` are changed and `terraform apply` is run (via `terraform_data` + `aws ec2 reboot-instances`).
+- **Automatically stops the instance** whenever `instance_tags` are changed and `terraform apply` is run (via the `aws_ec2_stop_instance` action block).
 
 ## Authentication
 
@@ -26,7 +26,7 @@ terraform plan
 terraform apply
 ```
 
-To trigger a reboot, change a tag value:
+To trigger a stop, change a tag value:
 
 ```bash
 terraform apply -var 'instance_tags={"Name":"new-name","Environment":"dev"}'
